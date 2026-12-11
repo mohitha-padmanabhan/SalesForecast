@@ -1,13 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import './Login.css';
-import {
-  demoLogin,
-  verifySession,
-  clearForecastCache,
-  AUTH_BASE_URL,
-} from '../../api/forecastApi';
-
+import {demoLogin, verifySession, clearForecastCache, AUTH_BASE_URL} from '../../api/forecastApi';
 
 function Login() {
   const [username, setUsername] = useState('');
@@ -54,8 +48,7 @@ function Login() {
   };
 
   const handleMicrosoftLogin = () => {
-    const backendBaseUrl = AUTH_BASE_URL;
-    window.location.href = `${backendBaseUrl}/auth/microsoft/login`;
+    window.location.href = `${AUTH_BASE_URL}/auth/microsoft/login`;
   };
 
   return (
@@ -129,7 +122,7 @@ function Login() {
           <button type="button" className="microsoft-btn" onClick={handleMicrosoftLogin} disabled={isLoading}>
             <svg className="ms-icon" viewBox="0 0 23 23">
               <path fill="#f35325" d="M1 1h10v10H1z"/>
-              <path fill="#81bc06" d="M12 1h10v10H1z"/>
+              <path fill="#81bc06" d="M12 1h10v10H12z"/>
               <path fill="#05a6f0" d="M1 12h10v10H1z"/>
               <path fill="#ffba08" d="M12 12h10v10H12z"/>
             </svg>

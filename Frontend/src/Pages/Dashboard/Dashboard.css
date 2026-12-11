@@ -253,7 +253,7 @@ html,body,#root{min-height:100%;height:auto;overflow-y:auto!important;overflow-x
   background: #fff;
 }
 
-.forecast-matrix th,
+.forecast-matrix th, 
 .forecast-matrix td {
   min-width: 95px;
   padding: 8px 6px;

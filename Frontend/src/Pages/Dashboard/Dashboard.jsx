@@ -2,10 +2,10 @@ import useStoredSelection from '../../hooks/useStoredSelection';
 import PlanningFilter, {ClearFilterButton} from '../../components/PlanningFilter';
 import React, { useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  fetchFilterOptions,
-  fetchGridData,
-  submitForecastAdjustments,
+import { 
+  fetchFilterOptions, 
+  fetchGridData, 
+  submitForecastAdjustments, 
   fetchItemMasterData,
   fetchExistingDemandPlanIds,
   checkPlanningItemCreation,
@@ -56,7 +56,7 @@ function makeDynamicRows(plan) {
   });
 
   const currentYear = new Date().getFullYear();
-  const yearsList = extractedYears.size > 0
+  const yearsList = extractedYears.size > 0 
     ? Array.from(extractedYears).sort((a, b) => a - b)
     : [currentYear - 2, currentYear - 1, currentYear, currentYear + 1];
 
@@ -73,9 +73,9 @@ function makeDynamicRows(plan) {
       let kind = 'Actual';
       let value = 0;
       let budgetVal = budgetArr[idx] !== undefined && budgetArr[idx] !== null ? Number(budgetArr[idx]) : null;
-
-      let previouslyForecasted = prevForecastsArr[idx] !== undefined && prevForecastsArr[idx] !== null
-        ? Number(prevForecastsArr[idx])
+      
+      let previouslyForecasted = prevForecastsArr[idx] !== undefined && prevForecastsArr[idx] !== null 
+        ? Number(prevForecastsArr[idx]) 
         : null;
 
       if (year < currentYear) {
@@ -116,15 +116,15 @@ function makeDynamicRows(plan) {
 function Dashboard() {
   const navigate = useNavigate();
   const [tempTotalInputs, setTempTotalInputs] = useState({});
-  const [filters, setFilters] = useStoredSelection('filters', {
-    state: 'All',
-    chainStatus: 'All',
-    premiseType: 'All',
-    topChain: 'All',
-    dateVersion: '',
-    brandType: 'All'
+  const [filters, setFilters] = useStoredSelection('filters', { 
+    state: 'All', 
+    chainStatus: 'All', 
+    premiseType: 'All', 
+    topChain: 'All', 
+    dateVersion: '', 
+    brandType: 'All' 
   });
-
+  
   const [filterOptions, setFilterOptions] = useState({
     states: [],
     chainStatuses: [],
@@ -144,13 +144,13 @@ function Dashboard() {
   const [saved, setSaved] = useState(false);
   const [latestLoadTimestamp, setLatestLoadTimestamp] = useState('');
   const [latestDateVersion, setLatestDateVersion] = useState('');
-
+  
   const [initialLoading, setInitialLoading] = useState(true);
   const [loading, setLoading] = useState(false);
-
-  const [tableFilters, setTableFilters] = useStoredSelection('dashboard.matrix', {
-    years: [],
-    dataCombinations: COMBINATION_OPTIONS.map(c => c.value)
+  
+  const [tableFilters, setTableFilters] = useStoredSelection('dashboard.matrix', { 
+    years: [], 
+    dataCombinations: COMBINATION_OPTIONS.map(c => c.value) 
   });
 
   const [isYearDropdownOpen, setIsYearDropdownOpen] = useState(false);
@@ -243,7 +243,7 @@ function Dashboard() {
       setInitialLoading(true);
       try {
         const data = await fetchFilterOptions();
-
+        
         setFilterOptions({
           states: data.states || [],
           chainStatuses: data.chain_statuses || ["CHAIN", "INDEPENDENT"],
@@ -255,10 +255,10 @@ function Dashboard() {
 
         const defaultVersion = data.default_date_version || (data.date_versions && data.date_versions[0]) || '';
         setLatestDateVersion(defaultVersion);
-
-        setFilters(prev => ({
-          ...prev,
-          dateVersion: (data.date_versions || []).includes(prev.dateVersion) ? prev.dateVersion : defaultVersion
+        
+        setFilters(prev => ({ 
+          ...prev, 
+          dateVersion: (data.date_versions || []).includes(prev.dateVersion) ? prev.dateVersion : defaultVersion 
         }));
 
 
@@ -483,7 +483,7 @@ function Dashboard() {
   const dynamicYears = useMemo(() => {
     const set = new Set(rows.map(r => r.year));
     return Array.from(set).sort((a, b) => a - b);
-  }, [rows]);
+  }, [rows]); 
 
   useEffect(() => {
     if (dynamicYears.length > 0 && tableFilters.years.length === 0) {
@@ -654,9 +654,9 @@ function Dashboard() {
     if (!planType || !stateEdit.canEdit || !selectedPlan || forecastSubmitting || importing || loadedFilters !== filters || !isLatestDateVersion) return;
     setForecastSubmitting(true);
 
-    const userEmail = localStorage.getItem('user_email') ||
-                      localStorage.getItem('userEmail') ||
-                      localStorage.getItem('user') ||
+    const userEmail = localStorage.getItem('user_email') || 
+                      localStorage.getItem('userEmail') || 
+                      localStorage.getItem('user') || 
                       'user@company.com';
 
     const initialRows = makeDynamicRows(selectedPlan);
@@ -752,8 +752,8 @@ function Dashboard() {
         await loadForecastData(filters.dateVersion);
       }
     } catch (error) {
-      const detailMessage = error?.response?.data?.detail
-        ? JSON.stringify(error.response.data.detail)
+      const detailMessage = error?.response?.data?.detail 
+        ? JSON.stringify(error.response.data.detail) 
         : error.message;
       console.error("Submission failed:", detailMessage);
       alert(`Submission failed: ${detailMessage}`);
@@ -784,8 +784,8 @@ function Dashboard() {
       const exists = prev.dataCombinations.includes(val);
       return {
         ...prev,
-        dataCombinations: exists
-          ? prev.dataCombinations.filter(c => c !== val)
+        dataCombinations: exists 
+          ? prev.dataCombinations.filter(c => c !== val) 
           : [...prev.dataCombinations, val]
       };
     });
@@ -794,8 +794,8 @@ function Dashboard() {
   const toggleAllCombos = () => {
     setTableFilters(prev => ({
       ...prev,
-      dataCombinations: prev.dataCombinations.length === COMBINATION_OPTIONS.length
-        ? []
+      dataCombinations: prev.dataCombinations.length === COMBINATION_OPTIONS.length 
+        ? [] 
         : COMBINATION_OPTIONS.map(c => c.value)
     }));
   };
@@ -951,7 +951,7 @@ function Dashboard() {
     <main className="forecast-dashboard" style={{ position: 'relative' }}>
       <input ref={importInputRef} type="file" accept=".xlsx" hidden onChange={importForecast} />
       {forecastSubmitting && <div className="page-loading-overlay" role="status" aria-live="polite"><div className="page-loading-content"><div className="page-loading-spinner"/><strong>Submitting Forecast...</strong><span>Please wait while your forecast is being saved.</span></div></div>}
-
+      
       {initialLoading && (
         <div className="full-loader-overlay">
           <div className="spinner-lg"></div>
@@ -1017,9 +1017,9 @@ function Dashboard() {
           </div>
           <div className="planning-list">
             {gridData.map(plan => (
-              <button
-                key={plan.planning_id}
-                onClick={() => choosePlan(plan)}
+              <button 
+                key={plan.planning_id} 
+                onClick={() => choosePlan(plan)} 
                 className={`plan-card ${selectedId === plan.planning_id ? 'selected' : ''}`}
               >
                 <div className="plan-id-tag">{plan.planning_id}</div>
@@ -1027,8 +1027,8 @@ function Dashboard() {
             ))}
             {(!gridData.length || !isAnyFilterSelected) && !initialLoading && (
               <div className="empty-state">
-                {!isAnyFilterSelected
-                  ? "Select top filter(s) to view planning IDs."
+                {!isAnyFilterSelected 
+                  ? "Select top filter(s) to view planning IDs." 
                   : "No planning IDs match the selected filters."}
               </div>
             )}
@@ -1084,21 +1084,21 @@ function Dashboard() {
                 <strong>Filter Matrix by Year and Data Combinations</strong>
               </div>
               <div className="table-filter-group flex-row">
-
+                
                 <div className="custom-multiselect-container" ref={yearDropdownRef}>
                   <div className="filter-heading"><span className="filter-label-title">Year Filter</span><ClearFilterButton label="Year Filter" onClear={() => setTableFilters(previous => ({...previous, years: dynamicYears}))}/></div>
-                  <div
-                    className="multiselect-trigger"
+                  <div 
+                    className="multiselect-trigger" 
                     onClick={() => {
                       setIsYearDropdownOpen(!isYearDropdownOpen);
                       setIsComboDropdownOpen(false);
                     }}
                   >
                     <span>
-                      {tableFilters.years.length === 0
-                        ? 'Select Years'
-                        : tableFilters.years.length === dynamicYears.length
-                          ? 'All Years'
+                      {tableFilters.years.length === 0 
+                        ? 'Select Years' 
+                        : tableFilters.years.length === dynamicYears.length 
+                          ? 'All Years' 
                           : `${tableFilters.years.length} Selected`}
                     </span>
                     <span className="arrow">{isYearDropdownOpen ? '▲' : '▼'}</span>
@@ -1107,20 +1107,20 @@ function Dashboard() {
                   {isYearDropdownOpen && (
                     <div className="multiselect-dropdown">
                       <label className="multiselect-option header-option">
-                        <input
-                          type="checkbox"
-                          checked={tableFilters.years.length === dynamicYears.length && dynamicYears.length > 0}
-                          onChange={toggleAllYears}
+                        <input 
+                          type="checkbox" 
+                          checked={tableFilters.years.length === dynamicYears.length && dynamicYears.length > 0} 
+                          onChange={toggleAllYears} 
                         />
                         <span><strong>(Select All)</strong></span>
                       </label>
                       <hr style={{ margin: '4px 0', border: 'none', borderTop: '1px solid #e2e8f0' }} />
                       {dynamicYears.map(year => (
                         <label key={year} className="multiselect-option">
-                          <input
-                            type="checkbox"
-                            checked={tableFilters.years.includes(year)}
-                            onChange={() => toggleYearSelection(year)}
+                          <input 
+                            type="checkbox" 
+                            checked={tableFilters.years.includes(year)} 
+                            onChange={() => toggleYearSelection(year)} 
                           />
                           <span>{year}</span>
                         </label>
@@ -1131,18 +1131,18 @@ function Dashboard() {
 
                 <div className="custom-multiselect-container" ref={comboDropdownRef}>
                   <div className="filter-heading"><span className="filter-label-title">View Combination Filter</span><ClearFilterButton label="View Combination Filter" onClear={() => setTableFilters(previous => ({...previous, dataCombinations: COMBINATION_OPTIONS.map(option => option.value)}))}/></div>
-                  <div
-                    className="multiselect-trigger"
+                  <div 
+                    className="multiselect-trigger" 
                     onClick={() => {
                       setIsComboDropdownOpen(!isComboDropdownOpen);
                       setIsYearDropdownOpen(false);
                     }}
                   >
                     <span>
-                      {tableFilters.dataCombinations.length === 0
-                        ? 'Select Combinations'
-                        : tableFilters.dataCombinations.length === COMBINATION_OPTIONS.length
-                          ? 'All Combinations'
+                      {tableFilters.dataCombinations.length === 0 
+                        ? 'Select Combinations' 
+                        : tableFilters.dataCombinations.length === COMBINATION_OPTIONS.length 
+                          ? 'All Combinations' 
                           : `${tableFilters.dataCombinations.length} Selected`}
                     </span>
                     <span className="arrow">{isComboDropdownOpen ? '▲' : '▼'}</span>
@@ -1151,20 +1151,20 @@ function Dashboard() {
                   {isComboDropdownOpen && (
                     <div className="multiselect-dropdown">
                       <label className="multiselect-option header-option">
-                        <input
-                          type="checkbox"
-                          checked={tableFilters.dataCombinations.length === COMBINATION_OPTIONS.length}
-                          onChange={toggleAllCombos}
+                        <input 
+                          type="checkbox" 
+                          checked={tableFilters.dataCombinations.length === COMBINATION_OPTIONS.length} 
+                          onChange={toggleAllCombos} 
                         />
                         <span><strong>(Select All)</strong></span>
                       </label>
                       <hr style={{ margin: '4px 0', border: 'none', borderTop: '1px solid #e2e8f0' }} />
                       {COMBINATION_OPTIONS.map(opt => (
                         <label key={opt.value} className="multiselect-option">
-                          <input
-                            type="checkbox"
-                            checked={tableFilters.dataCombinations.includes(opt.value)}
-                            onChange={() => toggleComboSelection(opt.value)}
+                          <input 
+                            type="checkbox" 
+                            checked={tableFilters.dataCombinations.includes(opt.value)} 
+                            onChange={() => toggleComboSelection(opt.value)} 
                           />
                           <span>{opt.label}</span>
                         </label>
@@ -1179,10 +1179,10 @@ function Dashboard() {
             <div className="matrix-note">
               <div><strong>{planType ? 'Editing enabled' : 'Normal view mode'}</strong><span>{planType === 'year' ? ' Inline total editing enabled.' : planType === 'month' ? ' Monthly forecast input enabled.' : ' Select a planning mode to edit.'}</span></div>
               <div className="legend">
-                <span><i className="dot actual"></i>Actuals</span>
-                <span><i className="dot forecast"></i>Forecast</span>
-                <span><i className="dot previous"></i>Statistical Forecast</span>
-                <span><i className="dot budget"></i>Budget</span>
+                <span></span>
+                <span></span>
+                <span></span> 
+                <span></span>
               </div>
             {exportMatrixButton}
             {importMatrixButton}
@@ -1205,7 +1205,7 @@ function Dashboard() {
                 <tbody>
                   {visibleYears.map(year => {
                     const yearRows = rows.filter(r => r.year === year);
-
+                    
                     const isEditableYear = planType === 'year' && stateEdit.canEdit && year >= currentDynamicYear;
                     const prevForecastRows = yearRows.filter(r => r.previouslyForecasted !== null);
                     const prevTotal = prevForecastRows.reduce((s, r) => s + (r.previouslyForecasted || 0), 0);
@@ -1471,11 +1471,11 @@ function Dashboard() {
               <h3>Add New Planning Item</h3>
               <button className="close-btn" onClick={handleCloseModal}>&times;</button>
             </div>
-
+            
             <form onSubmit={handleCreateNewItem} className="modal-body">
               <div className="form-group">
                 <label>Demand Plan ID</label>
-                <select
+                <select 
                   value={newItemForm.demandPlanId}
                   disabled={!demandIdsReady || submittingModal}
                   onChange={e => setNewItemForm({ ...newItemForm, demandPlanId: e.target.value })}
@@ -1504,21 +1504,21 @@ function Dashboard() {
                 <label>Template Choice</label>
                 <div className="radio-group">
                   <label className="radio-label">
-                    <input
-                      type="radio"
-                      name="templateChoice"
-                      value="new"
+                    <input 
+                      type="radio" 
+                      name="templateChoice" 
+                      value="new" 
                       checked={newItemForm.templateChoice === 'new'}
                       onChange={e => setNewItemForm({ ...newItemForm, templateChoice: e.target.value })}
                     />
                     <span>New Template Choice</span>
                   </label>
-
+                  
                   <label className="radio-label">
-                    <input
-                      type="radio"
-                      name="templateChoice"
-                      value="existing"
+                    <input 
+                      type="radio" 
+                      name="templateChoice" 
+                      value="existing" 
                       checked={newItemForm.templateChoice === 'existing'}
                       onChange={e => setNewItemForm({ ...newItemForm, templateChoice: e.target.value })}
                     />
@@ -1530,7 +1530,7 @@ function Dashboard() {
               {newItemForm.templateChoice === 'existing' && (
                 <div className="form-group conditional-group">
                   <label>Existing Demand Plan ID (matching Dashboard filters)</label>
-                  <select
+                  <select 
                     value={newItemForm.existingDemandPlanId}
                     onChange={e => setNewItemForm({ ...newItemForm, existingDemandPlanId: e.target.value })}
                     required
@@ -1566,7 +1566,7 @@ function Dashboard() {
 }
 
 
-function Metric({ label, value, suffix, emphasize, details = [] }) {
+function Metric({ label, value, suffix, emphasize, details = [] }) { 
   return (
     <div className={`metric ${emphasize ? 'emphasize' : ''}`}>
       <span>{label}</span>
@@ -1583,6 +1583,6 @@ function Metric({ label, value, suffix, emphasize, details = [] }) {
         </div>
       )}
     </div>
-  );
+  ); 
 }
 export default Dashboard;

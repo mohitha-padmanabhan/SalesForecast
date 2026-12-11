@@ -1,9 +1,8 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ||
-  'http://localhost:8000/api/v1';
-
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
 export const AUTH_BASE_URL = API_BASE_URL.replace(/\/api\/v1\/?$/, '');
+
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
@@ -20,54 +19,26 @@ apiClient.interceptors.request.use(config => {
 });
 export const fetchStateEditStatus = async state => (await apiClient.get('/state-locks/', {params: {state}})).data;
 export const acquireStateEdit = async (state, lease) => (await apiClient.post('/state-locks/acquire', {state}, {headers: {'X-Planning-Lease': lease}})).data;
-export const releaseStateEdit = (state, lease, keepalive = false) =>
-  fetch(`${API_BASE_URL}/state-locks/release`, {
-    method: 'POST',
-    credentials: 'include',
-    keepalive,
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Planning-Lease': lease,
-    },
-    body: JSON.stringify({state}),
-  });
+export const releaseStateEdit = (state, lease, keepalive = false) => fetch(`${API_BASE_URL}/state-locks/release`, {
+  method: 'POST', credentials: 'include', keepalive,
+  headers: {'Content-Type': 'application/json', 'X-Planning-Lease': lease},
+  body: JSON.stringify({state})
+});
 export async function verifySession() {
-  const response = await fetch(`${AUTH_BASE_URL}/auth/session`, {
-    credentials: 'include',
-  });
-
-  if (!response.ok) {
-    throw new Error('Please sign in again to edit forecasts.');
-  }
-
+  const response = await fetch(`${AUTH_BASE_URL}/auth/session`, {credentials: 'include'});
+  if (!response.ok) throw new Error('Please sign in again to edit forecasts.');
   return response.json();
 }
-
 export async function demoLogin(username, password) {
   const response = await fetch(`${AUTH_BASE_URL}/auth/demo-login`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({username, password}),
+    method: 'POST', credentials: 'include', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({username, password})
   });
-
-  if (!response.ok) {
-    throw new Error('Invalid username or password');
-  }
-
+  if (!response.ok) throw new Error('Invalid username or password');
   return response.json();
 }
-
 export async function endSession() {
-  const response = await fetch(`${AUTH_BASE_URL}/auth/logout`, {
-    method: 'POST',
-    credentials: 'include',
-  });
-
-  if (!response.ok) {
-    throw new Error('Sign out could not complete. Please try again.');
-  }
-
+  const response = await fetch(`${AUTH_BASE_URL}/auth/logout`, {method: 'POST', credentials: 'include'});
+  if (!response.ok) throw new Error('Sign out could not complete. Please try again.');
   clearForecastCache();
 }
 
@@ -151,13 +122,12 @@ export const submitForecastAdjustments = async (submitPayload) => {
   return response.data;
 };
 
-// 4. Fetch Item Master Data targeting localhost:8000
+// 4. Fetch Item Master Data
 export const fetchItemMasterData = async (brand = 'All') => {
   return cachedRequest(`items:${brand}`, 60000, () => apiClient.get('/forecast/items', {params: {brand}}));
 };
 
 // 5. Fetch existing Demand Plan IDs based on modal filters
-// forecastApi.js
 export const fetchExistingDemandPlanIds = async (modalFilters = {}) => {
   // Always fresh: duplicate validation must not depend on a cached grid.
   const response = await apiClient.get('/forecast/existing-ids', {

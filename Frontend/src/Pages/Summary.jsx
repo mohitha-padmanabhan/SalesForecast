@@ -68,9 +68,23 @@ export default function Summary(){
       <PlanningFilter label="State" value={filters.state} options={opts.states} onChange={v=>setFilters(f=>({...f,state:v}))}/><PlanningFilter label="Chain Status" value={filters.chainStatus} options={opts.chainStatuses} onChange={v=>setFilters(f=>({...f,chainStatus:v}))}/><PlanningFilter label="Premise Type" value={filters.premiseType} options={opts.premiseTypes} onChange={v=>setFilters(f=>({...f,premiseType:v}))}/><PlanningFilter label="Top Chain" value={filters.topChain} options={opts.topChains} onChange={v=>setFilters(f=>({...f,topChain:v}))}/><PlanningFilter label="Date Version" required clearValue={opts.versions[0] || filters.dateVersion} value={filters.dateVersion} options={opts.versions} onChange={v=>setFilters(f=>({...f,dateVersion:v}))}/><PlanningFilter label="Brand Type (optional)" value={filters.brandType} options={opts.brands} onChange={v=>setFilters(f=>({...f,brandType:v}))}/>
     </div></section>
     {error&&<div className="summary-error">{error}</div>}{loading&&<div className="summary-loading">Loading summary from database…</div>}
-    <section className="summary-kpis"><div><span>Actuals {selectedYear}</span><strong>{fmt(totals.actual)} <small>9L</small></strong></div><div><span>Forecast {selectedYear}</span><strong>{fmt(totals.forecast)} <small>9L</small></strong></div><div className="primary"><span>{selectedYear} Total</span><strong>{fmt(totals.consensus)} <small>9L</small></strong></div><div><span>Annual Target</span><strong>{fmt(totals.budget)} <small>9L</small></strong><em>{varianceLabel} {fmt(selectedVariance)} · {pct(selectedVariance,selectedVarianceBase)}</em></div></section>
-
-    <div className="variance-toggle" role="group" aria-label="Variance comparison"><span>Variance comparison</span><button type="button" className={varianceMode==='budget'?'selected':''} aria-pressed={varianceMode==='budget'} onClick={()=>setVarianceMode('budget')}>Current Year Variance</button><button type="button" className={varianceMode==='prior'?'selected':''} aria-pressed={varianceMode==='prior'} onClick={()=>setVarianceMode('prior')}>Prior Year Variance</button></div>
+    <section className="summary-metrics-panel" aria-labelledby="summary-metrics-title">
+      <div className="summary-metrics-header">
+        <div>
+          <h2 id="summary-metrics-title">Summary metrics</h2>
+          <p>Choose the reference for variance values in the summary and tables.</p>
+        </div>
+        <div className="variance-toggle summary-variance-toggle" role="group" aria-label="Summary variance comparison">
+          <span>Variance comparison</span>
+          <button type="button" className={varianceMode==='budget'?'selected':''} aria-pressed={varianceMode==='budget'} onClick={()=>setVarianceMode('budget')}>Variance to budget</button>
+          <button type="button" className={varianceMode==='prior'?'selected':''} aria-pressed={varianceMode==='prior'} onClick={()=>setVarianceMode('prior')}>Variance to prior year</button>
+        </div>
+      </div>
+    <section className="summary-kpis"><div><span>Actuals {selectedYear}</span><strong>{fmt(totals.actual)} <small>9L</small></strong></div><div><span>Forecast {selectedYear}</span><strong>{fmt(totals.forecast)} <small>9L</small></strong></div><div className="primary"><span>{selectedYear} Total</span><strong>{fmt(totals.consensus)} <small>9L</small></strong></div><div><span>Annual Target</span><strong>{fmt(totals.budget)} <small>9L</small></strong><div className="summary-variance-result" aria-live="polite" aria-atomic="true">
+          <span>{varianceMode==='budget' ? `Consensus vs Budget ${selectedYear}` : `Consensus vs Actuals ${selectedYear-1}`}</span>
+          <em>{varianceLabel} {fmt(selectedVariance)} · {pct(selectedVariance,selectedVarianceBase)}</em>
+        </div></div></section>
+    </section>
 
     <ForecastComparisonChart resetKey={chartReset} matrix={matrix} selectedYear={selectedYear} months={MONTHS} hasData={items.length > 0} />
     <section className="summary-card"><div className="matrix-head"><div><p className="eyebrow">FORECAST MATRIX</p><h2>Aggregated Monthly Forecast</h2></div><div className="matrix-controls"><ExportMatrixButton tableRef={matrixTableRef} disabled={loading || !items.length || !visibleMatrix.length} title="Aggregated Monthly Forecast" filename="Aggregated_Monthly_Forecast" metadata={{'State':filters.state,'Chain Status':filters.chainStatus,'Premise Type':filters.premiseType,'Top Chain':filters.topChain,'Brand':filters.brandType,'Date Version':filters.dateVersion,'Year Filter':yearFilter.join(', '),'View Combination':combo.join(', '),'Variance Comparison':varianceMode==='budget'?'Current Year (vBUD)':'Prior Year (vPY)','Planning IDs':items.length,'Units':'9L cases; variance percentage rows are percentages'}}/><PlanningMultiSelect label="Year Filter" value={yearFilter} options={[String(prev1), String(prev2), String(selectedYear), String(selectedYear + 1)]} allLabel="All Years" onChange={setYearFilter}/><PlanningMultiSelect label="View Combination Filter" value={combo} options={SUMMARY_COMBINATIONS} allLabel="All Combinations" onChange={setCombo}/></div></div><div className="summary-table-wrap"><table className="matrix-table" ref={matrixTableRef}><thead><tr><th>YEAR / TYPE</th>{MONTHS.map(m=><th key={m}>{m}</th>)}<th>TOTAL</th></tr></thead><tbody>{visibleMatrix.map(r=><tr key={r.label} className={`matrix-${r.type}`}><th>{r.label}</th>{r.vals.map((v,i)=><td key={i}>{r.type==='percent'?(v==null?'—':`${Math.round(v)}%`):fmt(v)}{r.type==='consensus'&&<small>{i<(r.actualCount||0)?'Actuals':'Forecast'}</small>}</td>)}<td><b>{r.type==='percent' ? (r.total==null?'—':`${Math.round(r.total).toLocaleString('en-US')}%`) : r.type==='variance' ? fmt(r.total) : fmt(sum(r.vals))}</b></td></tr>)}</tbody></table></div></section>
@@ -78,3 +92,8 @@ export default function Summary(){
     <div className="summary-foot">Loaded {stats.latest_load_timestamp||'—'} · Date Version {filters.dateVersion||'—'}</div>
   </div>
 }
+
+
+
+
+  

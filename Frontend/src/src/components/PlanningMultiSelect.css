@@ -1,0 +1,10 @@
+.planning-multi-select{position:relative;min-width:220px}
+.planning-multi-select details{position:relative}
+.planning-multi-select summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;border:1px solid #ced9e3;border-radius:10px;background:#fff;color:#082744;padding:14px 16px;font:inherit;font-weight:700;min-height:48px;box-sizing:border-box;overflow-wrap:anywhere}
+.planning-multi-select summary::-webkit-details-marker{display:none}
+.planning-multi-select summary:focus-visible{outline:2px solid #123a5c;outline-offset:2px}
+.planning-multi-options{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;min-width:260px;max-height:310px;overflow:auto;padding:7px;background:white;border:1px solid #ced9e3;border-radius:10px;box-shadow:0 12px 30px #08274426}
+.planning-multi-options label{display:flex;align-items:center;gap:10px;padding:10px;border-radius:6px;color:#082744;font-size:14px;font-weight:600;cursor:pointer}
+.planning-multi-options label:hover{background:#eaf0f5}
+.planning-multi-options input{accent-color:#082744;width:16px;height:16px;flex-shrink:0}
+@media(max-width:600px){.planning-multi-select{min-width:0;width:100%}.planning-multi-options{min-width:0}}
